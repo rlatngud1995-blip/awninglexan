@@ -3,10 +3,10 @@
 exports.SITE = 'https://www.awninglexan.com';
 exports.BRAND = '어닝렉산하우스';
 exports.BRAND_EN = 'AWNING LEXAN HOUSE';
-// ※ 실제 번호로 바꿔 주세요 (PHONE: 숫자만, PHONE_D: 표시용)
-exports.PHONE = '01000000000';
-exports.PHONE_D = '010-0000-0000';
-exports.PHONE_INTL = '+82-10-0000-0000';
+// 대표번호 (PHONE: 숫자만, PHONE_D: 표시용)
+exports.PHONE = '01094134686';
+exports.PHONE_D = '010-9413-4686';
+exports.PHONE_INTL = '+82-10-9413-4686';
 exports.HOURS = '매일 09:00 – 21:00';
 exports.AS = '시공 후 1년 무상 A/S';
 // 네이버 서치어드바이저 / 구글 서치콘솔 소유확인 코드 (받으면 붙여넣기)

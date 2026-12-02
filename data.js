@@ -8,7 +8,6 @@ exports.PHONE = '01094134686';
 exports.PHONE_D = '010-9413-4686';
 exports.PHONE_INTL = '+82-10-9413-4686';
 exports.HOURS = '매일 09:00 – 21:00';
-exports.AS = '시공 후 1년 무상 A/S';
 // 네이버 서치어드바이저 / 구글 서치콘솔 소유확인 코드 (받으면 붙여넣기)
 exports.NAVER_VERIFY = '';
 exports.GOOGLE_VERIFY = '';

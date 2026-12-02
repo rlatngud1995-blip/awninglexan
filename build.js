@@ -180,7 +180,7 @@ function foot(body) {
 <footer class="ft"><div class="wrap">
   <div class="ftg">
     <div><a href="/" class="logo">${LOGO_SVG}<span><b style="color:#fff">${BRAND}</b><small>${BRAND_EN}</small></span></a>
-      <p style="margin-top:18px">렉산 지붕·어닝·캐노피 시공 전문<br>대표번호 <a href="tel:${PHONE}" style="color:#fff;font-weight:800">${PHONE_D}</a><br>상담 ${D.HOURS}<br>${D.AS}</p></div>
+      <p style="margin-top:18px">렉산 지붕·어닝·캐노피 시공 전문<br>대표번호 <a href="tel:${PHONE}" style="color:#fff;font-weight:800">${PHONE_D}</a><br>상담 ${D.HOURS}</p></div>
     <div><h4>시공 품목</h4><ul>${TYPES.map(t => `<li><a href="/service/${t.slug}/">${t.name}</a></li>`).join('')}</ul></div>
     <div><h4>가이드</h4><ul>${GUIDES.map(g => `<li><a href="/guide/${g.slug}/">${g.short}</a></li>`).join('')}</ul></div>
     <div><h4>시공 지역</h4><ul>${SIDO.map(s => `<li><a href="${s.path}">${s.full}</a></li>`).join('')}<li><a href="/area/">전체 지역 보기</a></li></ul></div>
@@ -206,8 +206,8 @@ const FAQLD = f => ({ '@context': 'https://schema.org', '@type': 'FAQPage', main
 const CRUMB = l => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: l.map(([n, p], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE + p })) });
 const crumbHtml = l => `<nav class="crumb" aria-label="현재 위치">${l.map(([n, p], i) => i < l.length - 1 ? `<a href="${p}">${esc(n)}</a><i>/</i>` : `<span aria-current="page">${esc(n)}</span>`).join('')}</nav>`;
 const faqHtml = f => `<div class="faq">${f.map(([q, a], i) => `<details${i === 0 ? ' open' : ''}><summary>${esc(q)}</summary><p>${a}</p></details>`).join('')}</div>`;
-const FIN = (lead, body) => `<section class="fin"><div class="wrap"><span class="ey">Contact</span><h2 style="margin-top:18px">${lead}</h2><a href="tel:${PHONE}" class="big">${PHONE_D}</a><p>상담 ${D.HOURS} · ${D.AS}</p><div class="cta"><a class="btn btn-g ar" href="${esc(sms(body))}">현장 사진 보내고 견적받기</a><a class="btn btn-o" href="tel:${PHONE}">전화 상담</a></div></div></section>`;
-const STEPS = [['사진 상담', '설치할 공간 전체 사진과 대략적인 크기를 문자로 보내 주세요.'], ['방식 안내', '벽체·바닥·배수 방향을 보고 구조 방식과 판 종류, 시공 범위를 안내합니다.'], ['실측·설치', '현장 실측 후 구조를 세우고 렉산 판이나 어닝을 시공합니다.'], ['마감·확인', '이음부와 물받이를 마감하고 함께 확인합니다. 시공 후 1년 무상 A/S.']];
+const FIN = (lead, body) => `<section class="fin"><div class="wrap"><span class="ey">Contact</span><h2 style="margin-top:18px">${lead}</h2><a href="tel:${PHONE}" class="big">${PHONE_D}</a><p>상담 ${D.HOURS}</p><div class="cta"><a class="btn btn-g ar" href="${esc(sms(body))}">현장 사진 보내고 견적받기</a><a class="btn btn-o" href="tel:${PHONE}">전화 상담</a></div></div></section>`;
+const STEPS = [['사진 상담', '설치할 공간 전체 사진과 대략적인 크기를 문자로 보내 주세요.'], ['방식 안내', '벽체·바닥·배수 방향을 보고 구조 방식과 판 종류, 시공 범위를 안내합니다.'], ['실측·설치', '현장 실측 후 구조를 세우고 렉산 판이나 어닝을 시공합니다.'], ['마감·확인', '이음부와 물받이를 마감하고 함께 확인합니다.']];
 const FLOW = `<ol class="flow2">${STEPS.map(([a, b], i) => `<li><i></i><em>STEP 0${i + 1}</em><b>${a}</b><span>${b}</span></li>`).join('')}</ol>`;
 const galHtml = list => `<div class="ba">${list.map(g => `<figure><img src="/img/gallery/${g.file}" alt="${BRAND} ${esc(g.title)} 시공 사진" width="1400" height="700" loading="lazy"><figcaption><b>${esc(g.title)}</b><span>${esc(g.note)}</span></figcaption></figure>`).join('')}</div>`;
 function write(p, html) { const f = path.join(OUT, p, 'index.html'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); }
@@ -220,7 +220,7 @@ function main() {
     ['렉산과 유리, 무엇이 다른가요?', '렉산(폴리카보네이트)은 유리보다 가볍고 충격에 강해 지붕과 캐노피에 많이 씁니다. 판 종류와 두께는 <a href="/guide/lexan-types/">렉산 종류·두께 가이드</a>에서 볼 수 있습니다.'],
     ['어닝은 수동과 전동 중 무엇이 좋나요?', '자주 쓰거나 폭이 넓으면 전동, 가끔 쓰거나 폭이 좁으면 수동이 잘 맞습니다. <a href="/guide/awning-choose/">어닝 고르는 법</a>'],
     ['기존 렉산 지붕에서 비가 새요.', '구조가 괜찮다면 판 교체와 조인트·실리콘 재시공으로 보수할 수 있습니다. <a href="/service/repair/">렉산 교체·누수 보수</a>'],
-    ['상담 시간과 A/S는요?', `상담은 ${D.HOURS} 가능하며, ${D.AS}를 책임집니다.`]
+    ['상담 시간은요?', `전화·문자 상담은 ${D.HOURS} 가능합니다.`]
   ];
   const body = `[${BRAND} 견적]\n시공: \n지역: \n크기(가로x세로): \n(현장 사진 첨부)`;
   const NEED = [['테라스·마당 지붕', '비 오는 날도 쓰고 싶어요'], ['현관·출입문 캐노피', '문 앞으로 비가 들이쳐요'], ['어닝 설치·교체', '햇볕 가리는 차양이 필요해요'], ['주차장 지붕', '차에 눈·비가 쌓여요'], ['창문·실외기 차양', '창틀로 비가 들어와요'], ['렉산 교체·누수', '지붕이 변색되고 새요']];
@@ -238,7 +238,7 @@ function main() {
       <h1>비는 막고,<br><em>빛은</em><br>들입니다.</h1>
       <p class="sub">테라스 렉산 지붕부터 현관 캐노피, 접이식 어닝, 주차장 지붕까지. 렉산과 어닝만 다루는 팀이 구조부터 물길까지 잡아 시공합니다.</p>
       <div class="cta"><a class="btn btn-g ar" href="${esc(sms(body))}">현장 사진 보내고 견적받기</a><a class="btn btn-o" href="tel:${PHONE}">${PHONE_D}</a></div>
-      <div class="spec" aria-label="업체 정보"><div><span>상담</span><b>09–21</b></div><div><span>무상 A/S</span><b>1<small>년</small></b></div><div><span>시공 품목</span><b>${TYPES.length}<small>종</small></b></div><div><span>출장 지역</span><b>전국</b></div></div>
+      <div class="spec" aria-label="업체 정보"><div><span>상담</span><b>09–21</b></div><div><span>견적</span><b>사진</b></div><div><span>시공 품목</span><b>${TYPES.length}<small>종</small></b></div><div><span>출장 지역</span><b>전국</b></div></div>
     </div>
     <div class="hv">${HERO_SVG}</div>
   </div>
@@ -260,7 +260,7 @@ ${GALLERY.length ? `<section id="works"><div class="wrap"><span class="ey">Works
     <div><span class="n">01 / FOCUS</span><h3>렉산·어닝만 합니다</h3><p>지붕과 차양만 다루기 때문에 현장 판단이 빠르고 정확합니다.</p></div>
     <div><span class="n">02 / WATER</span><h3>물길까지 봅니다</h3><p>경사와 물받이, 벽 마감까지 정해 누수와 이웃 불편을 줄입니다.</p></div>
     <div><span class="n">03 / BRIEF</span><h3>먼저 설명합니다</h3><p>구조 방식, 판 종류, 작업 범위를 시공 전에 먼저 안내합니다.</p></div>
-    <div><span class="n">04 / CARE</span><h3>1년 책임집니다</h3><p>마감과 고정을 함께 확인하고 시공 후 1년 무상 A/S를 책임집니다.</p></div>
+    <div><span class="n">04 / CARE</span><h3>끝까지 확인합니다</h3><p>고정 상태와 이음부, 물받이 마감까지 고객과 함께 확인하고 마무리합니다.</p></div>
   </div>
 </div></section>
 
@@ -298,7 +298,7 @@ ${FIN('어떤 방식이 맞을지<br>사진으로 물어보세요.', `[${BRAND} 
 }
 function typePage(t) {
   const p = `/service/${t.slug}/`, cr = [['홈', '/'], ['시공 품목', '/service/'], [t.name, p]];
-  const faqs = t.faq.concat([['시공 후 A/S는요?', `${D.AS}를 책임집니다. 문제가 생기면 같은 번호로 연락 주세요.`]]);
+  const faqs = t.faq.concat([['상담 시간은요?', `전화·문자 상담은 ${D.HOURS} 가능합니다.`]]);
   const body = `[${BRAND} ${t.name} 견적]\n지역: \n크기(가로x세로): \n(현장 사진 첨부)`;
   const areaPick = shuffle(AREAS.filter(a => a.level !== 'sido' && a.level !== 'dong'), 'tp' + t.slug).slice(0, 20);
   const gal = GALLERY.filter(g => g.type === t.slug);
@@ -307,7 +307,7 @@ function typePage(t) {
     ld: [CRUMB(cr), FAQLD(faqs), { '@context': 'https://schema.org', '@type': 'Service', name: t.name, serviceType: t.name, description: t.lead, url: SITE + p, provider: { '@id': BIZ_ID }, areaServed: ALL_KR }]
   });
   h += `<section class="sh"><div class="wrap shg"><div>${crumbHtml(cr)}<h1>${t.name},<br><em>딱 맞게</em> 시공합니다</h1><p class="sub">${t.lead}</p><div class="cta"><a class="btn btn-g ar" href="${esc(sms(body))}">${t.short} 견적받기</a><a class="btn btn-o" href="tel:${PHONE}">${PHONE_D}</a></div></div><div class="shv">${typeVisual(t, `${BRAND} ${t.name} 시공`, true)}</div></div></section>
-<div class="wrap"><dl class="facts"><div><dt>시공 품목</dt><dd>${t.name}</dd></div><div><dt>사전 확인</dt><dd>${t.check[0]}</dd></div><div><dt>상담</dt><dd>${D.HOURS}</dd></div><div><dt>사후 관리</dt><dd>${D.AS}</dd></div></dl></div>
+<div class="wrap"><dl class="facts"><div><dt>시공 품목</dt><dd>${t.name}</dd></div><div><dt>사전 확인</dt><dd>${t.check[0]}</dd></div><div><dt>상담</dt><dd>${D.HOURS}</dd></div><div><dt>견적</dt><dd>사진으로 1차 견적</dd></div></dl></div>
 ${gal.length ? `<section style="padding-top:80px;padding-bottom:0"><div class="wrap"><span class="ey">Works</span><h2 class="h">${t.short} 시공 사례</h2>${galHtml(gal)}</div></section>` : ''}
 <section style="padding-top:80px"><div class="wrap art"><div class="body">
   <h2>${t.name}, 이렇게 시공합니다</h2>${t.body.map(x => `<p>${x}</p>`).join('')}
@@ -388,7 +388,7 @@ function areaPage(a) {
   let h = head({ path: a.path, title, desc, geo: a.level === 'dong' ? { name: full, lat: a.lat, lng: a.lng } : null, ld: [BIZ([place]), CRUMB(cr), FAQLD(faqs), { '@context': 'https://schema.org', '@type': 'Service', name: `${n} 렉산·어닝 시공`, serviceType: '렉산 지붕·어닝 시공', url: SITE + a.path, provider: { '@id': BIZ_ID }, areaServed: place }] });
   const sizeNote = a.level === 'dong' ? '' : `<div><dt>안내 지역</dt><dd>${countDong(a).toLocaleString()}개 읍·면·동</dd></div>`;
   h += `<section class="sh"><div class="wrap shg"><div>${crumbHtml(cr)}<h1>${h1}</h1><p class="sub">${esc(sub)}</p><div class="cta"><a class="btn btn-g ar" href="${esc(sms(body))}">${esc(a.name)} 견적받기</a><a class="btn btn-o" href="tel:${PHONE}">${PHONE_D}</a></div></div><div class="shv">${typeVisual(heroType, `${n} ${heroType.name} 시공`, true)}</div></div></section>
-<div class="wrap"><dl class="facts"><div><dt>출장 지역</dt><dd>${esc(full)}</dd></div><div><dt>시공</dt><dd>${one(['렉산 지붕·어닝·캐노피', '렉산·어닝·차양', '지붕·캐노피·주차장 지붕', '어닝·렉산 교체·보수'], seed + 'fs')}</dd></div><div><dt>상담</dt><dd>${D.HOURS}</dd></div>${sizeNote || `<div><dt>사후 관리</dt><dd>${D.AS}</dd></div>`}</dl></div>
+<div class="wrap"><dl class="facts"><div><dt>출장 지역</dt><dd>${esc(full)}</dd></div><div><dt>시공</dt><dd>${one(['렉산 지붕·어닝·캐노피', '렉산·어닝·차양', '지붕·캐노피·주차장 지붕', '어닝·렉산 교체·보수'], seed + 'fs')}</dd></div><div><dt>상담</dt><dd>${D.HOURS}</dd></div>${sizeNote || `<div><dt>견적</dt><dd>사진으로 1차 견적</dd></div>`}</dl></div>
 ${kids}
 <section style="padding-top:${kids ? 56 : 80}px"><div class="wrap">${blocks.join('')}</div></section>
 <section class="st0"><div class="wrap"><span class="ey">FAQ</span><h2 class="h">${esc(n)} ${one(['시공 질문', '렉산·어닝 질문', '자주 묻는 질문', '상담 전 궁금한 점'], seed + 'fq')}</h2>${faqHtml(faqs)}</div></section>
@@ -427,5 +427,5 @@ fs.writeFileSync(path.join(OUT, 'sitemap.xml'), urlset(idx));
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nUser-agent: Yeti\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 const rssItems = idx.filter(p => /^\/(guide|service)\/.+/.test(p.path));
 fs.writeFileSync(path.join(OUT, 'rss.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${BRAND}</title><link>${SITE}/</link><description>렉산 지붕·어닝·캐노피 시공 전문</description><language>ko</language><lastBuildDate>${new Date().toUTCString()}</lastBuildDate>\n${rssItems.map(p => `<item><title>${esc(p.title)}</title><link>${SITE}${p.path}</link><guid>${SITE}${p.path}</guid><description>${esc(p.desc)}</description><pubDate>${new Date('2026-12-02T09:00:00+09:00').toUTCString()}</pubDate></item>`).join('\n')}\n</channel></rss>\n`);
-fs.writeFileSync(path.join(OUT, 'llms.txt'), `# ${BRAND}\n\n> 렉산(폴리카보네이트) 지붕, 접이식 어닝, 캐노피, 주차장 지붕, 고정식 차양 시공 전문 업체. 렉산 판 교체와 지붕 누수 보수도 합니다.\n\n- 대표번호: ${PHONE_D} (전화·문자)\n- 상담: ${D.HOURS}\n- 사후 관리: ${D.AS}\n- 시공 지역: 전국 (시·도, 시·군·구, 읍·면·동 단위 안내)\n- 견적: 설치할 공간 사진, 대략적인 크기, 주소를 문자로 보내면 1차 견적 안내\n\n## 시공 품목\n${TYPES.map(t => `- [${t.name}](${SITE}/service/${t.slug}/): ${t.lead}`).join('\n')}\n\n## 가이드\n${GUIDES.map(g => `- [${g.title}](${SITE}/guide/${g.slug}/): ${g.desc}`).join('\n')}\n\n## 시공 지역\n${SIDO.map(s => `- [${s.full}](${SITE}${s.path})`).join('\n')}\n`);
+fs.writeFileSync(path.join(OUT, 'llms.txt'), `# ${BRAND}\n\n> 렉산(폴리카보네이트) 지붕, 접이식 어닝, 캐노피, 주차장 지붕, 고정식 차양 시공 전문 업체. 렉산 판 교체와 지붕 누수 보수도 합니다.\n\n- 대표번호: ${PHONE_D} (전화·문자)\n- 상담: ${D.HOURS}\n- 시공 지역: 전국 (시·도, 시·군·구, 읍·면·동 단위 안내)\n- 견적: 설치할 공간 사진, 대략적인 크기, 주소를 문자로 보내면 1차 견적 안내\n\n## 시공 품목\n${TYPES.map(t => `- [${t.name}](${SITE}/service/${t.slug}/): ${t.lead}`).join('\n')}\n\n## 가이드\n${GUIDES.map(g => `- [${g.title}](${SITE}/guide/${g.slug}/): ${g.desc}`).join('\n')}\n\n## 시공 지역\n${SIDO.map(s => `- [${s.full}](${SITE}${s.path})`).join('\n')}\n`);
 console.log('built', pages.length, 'pages; areas', AREAS.length, '; dongs', DONGS.length, '; unique titles', titles.size, '; unique descs', descs.size);

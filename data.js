@@ -9,7 +9,7 @@ exports.PHONE_D = '010-9413-4686';
 exports.PHONE_INTL = '+82-10-9413-4686';
 exports.HOURS = '매일 09:00 – 21:00';
 // 네이버 서치어드바이저 / 구글 서치콘솔 소유확인 코드 (받으면 붙여넣기)
-exports.NAVER_VERIFY = '';
+exports.NAVER_VERIFY = '6731f35582e8c2f94ae1d2046d94a874d5f08bce';
 exports.GOOGLE_VERIFY = '';
 
 // ===== 시공 품목 (img/type-{slug}.webp 가 있으면 사진, 없으면 일러스트) =====

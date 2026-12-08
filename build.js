@@ -2,7 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const D = require('./data.js');
-const P = require('./pool.js');
+const K = require('./know.js');
 const { SITE, BRAND, BRAND_EN, PHONE, PHONE_D, TYPES, GUIDES, GALLERY } = D;
 const OUT = path.join(__dirname, 'public');
 const IMG = path.join(__dirname, 'img');
@@ -71,6 +71,10 @@ const TDESC = {
   carport: '주차장 렉산 지붕(카포트) 설치. 차량 대수와 바닥 상태에 맞춰 기둥과 보를 세우고 렉산으로 덮습니다.',
   shade: '창문 차양, 실외기 차양, 베란다 고정식 차양 설치. 비 들이침과 햇빛을 줄여 줍니다. 어닝렉산하우스',
   repair: '변색·파손된 렉산 판 교체와 지붕 누수 보수. 조인트·실리콘·후레싱 재시공으로 비 새는 지붕을 고칩니다.'
+};
+const TTITLE = {
+  'lexan-roof': `렉산 지붕 설치, 테라스·옥상 구조와 경사 | ${BRAND}`, canopy: `현관 캐노피, 비 들이침 막는 폭 정하기 | ${BRAND}`, awning: `접이식 전동 어닝과 원단 교체 | ${BRAND}`,
+  carport: `카포트·주차장 지붕 기둥 세우기 | ${BRAND}`, shade: `창문 차양·실외기 덮개 고정 시공 | ${BRAND}`, repair: `렉산 판 교체와 지붕 누수 보수 | ${BRAND}`
 };
 const typeImg = t => has(`type-${t.slug}.webp`) ? `/img/type-${t.slug}.webp` : null;
 const typeVisual = (t, alt, eager) => typeImg(t) ? `<img src="${typeImg(t)}" alt="${esc(alt)}" width="640" height="800" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>` : ILL[t.slug] || HERO_SVG;
@@ -298,27 +302,25 @@ ${FIN('어떤 방식이 맞을지<br>사진으로 물어보세요.', `[${BRAND} 
 }
 function typePage(t) {
   const p = `/service/${t.slug}/`, cr = [['홈', '/'], ['시공 품목', '/service/'], [t.name, p]];
-  const faqs = t.faq.concat([['상담 시간은요?', `전화·문자 상담은 ${D.HOURS} 가능합니다.`]]);
+  const faqs = t.faq;
   const body = `[${BRAND} ${t.name} 견적]\n지역: \n크기(가로x세로): \n(현장 사진 첨부)`;
   const areaPick = shuffle(AREAS.filter(a => a.level !== 'sido' && a.level !== 'dong'), 'tp' + t.slug).slice(0, 20);
   const gal = GALLERY.filter(g => g.type === t.slug);
   let h = head({
-    path: p, title: `${t.name} 시공 전문 — 설치·교체 상담 | ${BRAND}`, desc: TDESC[t.slug], image: typeImg(t),
+    path: p, title: TTITLE[t.slug], desc: TDESC[t.slug], image: typeImg(t),
     ld: [CRUMB(cr), FAQLD(faqs), { '@context': 'https://schema.org', '@type': 'Service', name: t.name, serviceType: t.name, description: t.lead, url: SITE + p, provider: { '@id': BIZ_ID }, areaServed: ALL_KR }]
   });
   h += `<section class="sh"><div class="wrap shg"><div>${crumbHtml(cr)}<h1>${t.name},<br><em>딱 맞게</em> 시공합니다</h1><p class="sub">${t.lead}</p><div class="cta"><a class="btn btn-g ar" href="${esc(sms(body))}">${t.short} 견적받기</a><a class="btn btn-o" href="tel:${PHONE}">${PHONE_D}</a></div></div><div class="shv">${typeVisual(t, `${BRAND} ${t.name} 시공`, true)}</div></div></section>
-<div class="wrap"><dl class="facts"><div><dt>시공 품목</dt><dd>${t.name}</dd></div><div><dt>사전 확인</dt><dd>${t.check[0]}</dd></div><div><dt>상담</dt><dd>${D.HOURS}</dd></div><div><dt>견적</dt><dd>사진으로 1차 견적</dd></div></dl></div>
 ${gal.length ? `<section style="padding-top:80px;padding-bottom:0"><div class="wrap"><span class="ey">Works</span><h2 class="h">${t.short} 시공 사례</h2>${galHtml(gal)}</div></section>` : ''}
 <section style="padding-top:80px"><div class="wrap art"><div class="body">
   <h2>${t.name}, 이렇게 시공합니다</h2>${t.body.map(x => `<p>${x}</p>`).join('')}
-  <h2>상담 전에 확인할 세 가지</h2><ul class="chk" style="grid-template-columns:1fr">${t.check.map(x => `<li>${x}</li>`).join('')}</ul><p>세 가지가 보이는 사진을 문자로 보내 주시면 가장 빠르게 안내받을 수 있습니다.</p>
-  <h2>${t.short} 진행 과정</h2><ol class="steps">${STEPS.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ol>
+  <h2>상담 전에 확인할 세 가지</h2><ul class="chk" style="grid-template-columns:1fr">${t.check.map(x => `<li>${x}</li>`).join('')}</ul>
+  <p><a href="/#process">상담부터 마감까지 진행 과정 보기 →</a></p>
   <h2>${t.short} 자주 묻는 질문</h2>${faqHtml(faqs)}
-</div><aside class="aside"><div class="card-k"><h3>${t.short} 견적</h3><p>공간 사진과 대략적인 크기, 지역만 보내 주세요.</p><a class="btn btn-g" href="${esc(sms(body))}">문자 보내기</a></div>
+</div><aside class="aside"><div class="card-k"><h3>${t.short} 견적</h3><a class="btn btn-g" href="${esc(sms(body))}">문자 보내기</a></div>
 <div class="card-w"><h3>다른 시공 품목</h3><ul>${TYPES.filter(x => x !== t).map(x => `<li><a href="/service/${x.slug}/">${x.name}</a></li>`).join('')}</ul></div>
 <div class="card-w"><h3>관련 가이드</h3><ul>${GUIDES.map(g => `<li><a href="/guide/${g.slug}/">${g.short}</a></li>`).join('')}</ul></div></aside></div></section>
-<section class="st0"><div class="wrap"><span class="ey">Area</span><h2 class="h">${t.short} 시공 지역</h2><div class="ll">${areaPick.map(a => `<a href="${a.path}">${a.label}</a>`).join('')}<a href="/area/" class="on">전체 지역 →</a></div></div></section>
-${FIN(`${t.short},<br>사진 한 장이면 됩니다.`, body)}` + foot(body);
+<section class="st0"><div class="wrap"><span class="ey">Area</span><h2 class="h">${t.short} 시공 지역</h2><div class="ll">${areaPick.map(a => `<a href="${a.path}">${a.label}</a>`).join('')}<a href="/area/" class="on">전체 지역 →</a></div></div></section>` + foot(body);
   write(p, h);
 }
 
@@ -341,59 +343,89 @@ function guidePage(g, i) {
 <section style="padding-top:72px"><div class="wrap art"><article class="body">
   <div class="sum"><b>핵심 요약</b><ul>${g.sections.map(s => `<li>${s[0]}</li>`).join('')}</ul></div>
   ${g.sections.map(([a, b]) => `<h2>${a}</h2><p>${b}</p>`).join('')}
-  <h2>정리</h2><p>판단이 어렵다면 현장 사진을 보내 주세요. 새로 설치할지, 부분 보수로 충분한지부터 솔직하게 안내해 드립니다. 품목별 안내는 <a href="/service/">시공 품목</a>에서 볼 수 있습니다.</p>
-</article><aside class="aside"><div class="card-k"><h3>사진으로 바로 확인</h3><p>설치할 공간이나 문제 부위 사진을 보내 주세요.</p><a class="btn btn-g" href="${esc(sms(body))}">문자 보내기</a></div>
+</article><aside class="aside"><div class="card-k"><h3>사진으로 바로 확인</h3><a class="btn btn-g" href="${esc(sms(body))}">문자 보내기</a></div>
 <div class="card-w"><h3>다른 가이드</h3><ul>${GUIDES.filter(x => x !== g).map(x => `<li><a href="/guide/${x.slug}/">${x.short}</a></li>`).join('')}</ul></div>
 <div class="card-w"><h3>시공 품목</h3><ul>${TYPES.map(x => `<li><a href="/service/${x.slug}/">${x.name}</a></li>`).join('')}</ul></div></aside></div></section>
-${FIN('읽어 봐도 헷갈린다면<br>사진으로 물어보세요.', body)}` + foot(body);
+` + foot(body);
   write(p, h);
 }
 
 // ---------- AREA pages
-const BASE_KEYS = ['needs', 'types', 'process', 'drain', 'sheet', 'awning', 'check', 'care', 'repair', 'estimate', 'why', 'snow'];
-function pickTpl(list, seed, fn) { for (const t of shuffle(list, seed)) { const v = fn(t); if ([...v].length <= 90) return v; } return fn(list[0]).slice(0, 90); }
-function areaPage(a) {
-  const seed = a.path, n = a.label, full = a.full;
-  const r = rng(seed + 'x');
-  const pickFn = arr => arr[Math.floor(r() * arr.length)];
-  pickFn.n = (arr, k) => shuffle(arr, seed + r()).slice(0, k);
-  const title = one(P.TITLE, seed + 't')(n);
-  const desc = pickTpl(P.DESC, seed + 'd', f => f(n, a.level === 'dong' ? n : full));
-  const h1 = one(P.H1, seed + 'h')(esc(n));
-  const sub = one(P.SUB, seed + 's')(n);
-  const extra = a.level === 'dong' ? (a.rural ? ['rural', 'rural', 'snow'] : ['shop', 'villa']) : ['shop', 'villa', 'rural'];
-  const keys = [...new Set(shuffle(extra, seed + 'e').slice(0, 1).concat(shuffle(BASE_KEYS, seed + 'o')))].slice(0, 5 + (hash(seed + 'k') % 3));
-  const faqs = [P.FAQ[0](n)].concat(shuffle(P.FAQ.slice(1), seed + 'f').slice(0, 4).map(f => f(n)));
-  const heroType = one(TYPES, seed + 'ht');
-  const cr = [['홈', '/'], ['시공 지역', '/area/']];
-  let x = a; const chain = []; while (x) { chain.unshift(x); x = x.parent; }
+// ---------- 한국어 조사
+const bat = w => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 !== 0; };
+const J = (w, a, b) => w + (bat(w) ? a : b);
+const first = t => t.split(/(?<=[.])\s/)[0];
+const kmT = d => (d < 10 ? d.toFixed(1) : String(Math.round(d))) + 'km';
+// ---------- 지역마다 겹치지 않는 주제 배정: 어떤 두 지역을 비교해도 네 주제(a·b·c·d) 중 최대 두 개까지만 같습니다.
+function assign(i) {
+  const q = K.a.length, c0 = i % q, c1 = Math.floor(i / q) % q, c2 = Math.floor(i / (q * q)) % q, at = x => (c0 + c1 * x + c2 * x * x) % q;
+  return [K.a[at(1)], K.b[at(2)], K.c[at(3)], K.d[at(4)]];
+}
+const fit = (list, seed, max) => shuffle(list, seed).find(t => [...t].length <= max);
+
+function areaPage(a, index) {
+  const seed = a.path, n = a.label, full = a.full, sido = a.level === 'sido', dong = a.level === 'dong';
+  const [A1, B1, C1, D1] = assign(index);
+  const [m, sub] = hash(seed + 'm') % 2 ? [A1, B1] : [B1, A1];
+  const name = one(K.NAME_FOR[A1[0]] || K.NAMES, seed + 'nm'), me = a.name;
+  const N = dong ? a.near.map(([, o]) => o.name) : shuffle(a.children.map(c => c.name), seed + 'names');
+  const [x, y, z] = [N[0] || me, N[1] || N[0] || me, N[2] || N[0] || me];
+  const title = one([`${n} ${name}, ${m[0]} | ${BRAND}`, `${n} ${name} - ${m[0]}·${sub[0]}`, `${m[0]} | ${n} ${name}`, `${n} ${name}: ${sub[0]}`, `${n} ${name}, ${sub[0]} | ${BRAND}`], seed + 't');
+  const desc = fit([`${n} ${name} 상담. ${first(m[1])}`, `${first(m[1])} ${n} ${name} 안내.`, `${n} ${name} 안내: ${m[0]}, ${sub[0]}.`, `${n} ${name}. ${first(sub[1])}`], seed + 'd', 80);
+  const lead = one([
+    `${n}에서 ${J(name, '을', '를')} 알아보신다면 ‘${m[0]}’부터 읽어 보세요.`,
+    `${me} 현장에 앞서 살필 ‘${m[0]}’, 그리고 ‘${sub[0]}’ 이야기입니다.`,
+    `${me} 공간 사진을 보내 주세요. ${name} 방법을 함께 찾고, 먼저 ‘${m[0]}’ 내용을 전합니다.`,
+    `‘${sub[0]}’ 준비가 되면 ${n} ${name} 상담이 빨라집니다.`,
+    `${x === y ? '' : `${x}, ${y}까지 포함해 `}${me} ${name} 문의를 받습니다. 주제는 ‘${m[0]}’입니다.`,
+    `${me} 마당이나 가게 앞을 덮을 생각이라면 ‘${sub[0]}’도 놓치지 마세요.`,
+    `${J(name, '과', '와')} 관련해 ${me} 분들께 드리는 글, ‘${m[0]}’입니다.`
+  ], seed + 's');
+  let local;
+  if (dong) {
+    const [p0, p1, p2] = a.near.map(([d, o]) => `${o.name}(${kmT(d)})`);
+    const par = a.parent.label, cnt = a.parent.children.length;
+    local = p1 ? one([
+      `${J(me, '은', '는')} ${par}의 읍·면·동 ${cnt}곳 가운데 하나입니다. 중심에서 ${[p0, p1, p2].filter(Boolean).join(', ')} 순으로 가깝습니다.`,
+      `${[p0, p1].filter(Boolean).join('과 ')} 사이를 오가며 ${me} 일정을 잡습니다. ${par} 전체는 ${cnt}곳입니다.`.replace(/\)과 /, '), '),
+      `직선거리로 ${p0}, ${p1 || ''}${p2 ? `, ${p2}` : ''} 쪽이 ${me} 이웃입니다. 모두 ${cnt}곳인 ${par} 안내에서 다른 동네도 볼 수 있습니다.`.replace(', ,', ','),
+      `${par} ${me} 근처 현장이 있으면 날짜를 이어 봅니다. 제일 가까운 이웃은 ${p0}${p1 ? `, 다음은 ${p1}` : ''}입니다.`,
+    ], seed + 'l1') : `${J(me, '은', '는')} ${par}의 읍·면·동 ${cnt}곳 가운데 하나입니다. ${p0 ? `가장 가까운 이웃은 ${p0}입니다.` : '들어가는 길을 먼저 확인하고 날짜를 정합니다.'}`;
+    const r = a.rural ? [`${me} 마당이나 창고라면 땅바닥과 들어오는 길을 함께 찍어 주세요.`, `${me} 주택은 벽 재료와 배수로 자리를 알려 주시면 좋습니다.`, `집 둘레가 넓은 ${me} 현장은 덮을 곳을 그림에 표시해 주세요.`]
+      : [`${me} 골목은 자재 차를 잠시 세울 곳부터 여쭙니다.`, `${me} 빌라와 상가는 바깥벽을 쓰도록 동의받았는지 확인합니다.`, `건물이 붙은 ${me}에서는 물이 떨어질 방향을 먼저 봅니다.`];
+    local += ' ' + one(r, seed + 'l2');
+  } else {
+    const c = N.slice(0, 10).join(', ');
+    local = one([`${n} 안내는 ${c} 등 ${a.children.length}곳으로 나누어 두었습니다.`, `${c}. 이 밖에도 ${n}에는 모두 ${a.children.length}개 지역 안내가 있습니다.`, `${a.children.length}곳 가운데 ${c} 이름을 눌러 ${n} 동네별 글을 볼 수 있습니다.`], seed + 'l1');
+  }
+  const lf = one([
+    [`${me}도 방문하나요?`, `네. ${n} 주소와 덮을 공간 사진을 주시면 이동 날짜를 봅니다.`],
+    [`${me}에서 가까운 ${x}도 같이 상담되나요?`, `${x} 현장 사진을 따로 보내 주세요. ${J(me, '과', '와')} 이어 갈 수 있는지 확인합니다.`],
+    [`${me} 방문 날짜는 어떻게 정하나요?`, `${x === y ? x : `${x}, ${y}`} 쪽 일정과 ${me} 날씨를 같이 보고 정합니다.`],
+    [`${me} 가게와 주택 모두 되나요?`, `됩니다. ${me} 건물 종류와 벽 사진을 먼저 받아 봅니다.`],
+    [`${me} 현장 길이 좁은데 괜찮을까요?`, `${me} 큰길에서 집 앞까지 찍은 영상이 있으면 자재가 들어갈지 볼 수 있습니다.`]
+  ], seed + 'lf');
+  const faqs = [C1, D1, lf];
+  const heroSlug = /어닝/.test(name) ? 'awning' : /캐노피|출입문/.test(name) ? 'canopy' : /주차장|카포트/.test(name) ? 'carport' : /차양/.test(name) ? 'shade' : /교체|보수/.test(name) ? 'repair' : 'lexan-roof';
+  const heroType = TYPES.find(t => t.slug === heroSlug);
+  const cr = [['홈', '/'], ['시공 지역', '/area/']]; const chain = []; for (let v = a; v; v = v.parent) chain.unshift(v);
   chain.forEach(c => cr.push([c.level === 'sido' ? c.full : c.name, c.path]));
   const body = `[${BRAND} 견적]\n지역: ${full} \n시공: \n크기(가로x세로): \n(현장 사진 첨부)`;
-  const blocks = keys.map(k => { const S = P.SECTIONS[k]; return `<div class="blk"><h2>${esc(one(S.t, seed + k)(n))}</h2>${S.b(n, pickFn, TYPES)}</div>`; });
-  if (a.level === 'dong' && a.near && a.near.length) {
-    const nl = a.near.slice(0, 3).map(([, o]) => o.name).join('·');
-    const nb = `<div class="blk"><h2>${esc(one([`${n} 주변 출장 지역`, `${a.name} 근처도 함께 갑니다`, `${a.parent.label} 이웃 지역`], seed + 'nt'))}</h2><p>${esc(one(P.NEAR, seed + 'nn')(n, nl))} ${esc(a.name)}은(는) ${esc(a.parent.full)}에 속한 ${a.rural ? (a.name.endsWith('읍') ? '읍' : '면') : '행정동'}으로, ${esc(a.parent.name)} 안 ${a.parent.children.length}개 읍·면·동 중 하나입니다.</p><ul class="chk">${a.near.map(([d, o]) => `<li><a href="${o.path}">${esc(o.label)}</a> · 약 ${d < 1 ? d.toFixed(1) : Math.round(d * 10) / 10}km</li>`).join('')}</ul></div>`;
-    blocks.splice(1 + (hash(seed + 'ni') % 3), 0, nb);
-  }
-  let kids = '';
-  if (a.children && a.children.length) kids = `<section style="padding-top:80px;padding-bottom:0"><div class="wrap"><span class="ey">Districts</span><h2 class="h">${esc(a.level === 'sido' ? a.full : n)} ${a.children.length}개 ${a.children[0].level === 'dong' ? '읍·면·동' : '시·군·구'}</h2><div class="ll">${a.children.map(c => `<a href="${c.path}">${c.level === 'dong' ? c.name : c.label}</a>`).join('')}</div></div></section>`;
-  let near;
-  if (a.parent) {
-    const sib = a.parent.children.filter(c => c !== a);
-    const i = Math.max(0, a.parent.children.indexOf(a) - 5);
-    const take = sib.slice(i, i + 12);
-    near = `<section class="st0"><div class="wrap"><span class="ey">Nearby</span><h2 class="h">${esc(a.parent.level === 'sido' ? a.parent.full : a.parent.label)}의 다른 지역</h2><div class="ll">${(take.length ? take : sib.slice(0, 12)).map(c => `<a href="${c.path}">${c.level === 'dong' ? c.name : c.label}</a>`).join('')}<a class="on" href="${a.parent.path}">${a.parent.label} 전체 →</a></div></div></section>`;
-  } else near = `<section class="st0"><div class="wrap"><span class="ey">Other areas</span><h2 class="h">다른 시·도</h2><div class="ll">${SIDO.filter(s => s !== a).map(s => `<a href="${s.path}">${s.full}</a>`).join('')}</div></div></section>`;
-  const place = a.level === 'dong' ? { '@type': 'Place', name: full, geo: { '@type': 'GeoCoordinates', latitude: a.lat, longitude: a.lng } } : { '@type': a.level === 'sido' ? 'AdministrativeArea' : 'City', name: full };
-  let h = head({ path: a.path, title, desc, geo: a.level === 'dong' ? { name: full, lat: a.lat, lng: a.lng } : null, ld: [BIZ([place]), CRUMB(cr), FAQLD(faqs), { '@context': 'https://schema.org', '@type': 'Service', name: `${n} 렉산·어닝 시공`, serviceType: '렉산 지붕·어닝 시공', url: SITE + a.path, provider: { '@id': BIZ_ID }, areaServed: place }] });
-  const sizeNote = a.level === 'dong' ? '' : `<div><dt>안내 지역</dt><dd>${countDong(a).toLocaleString()}개 읍·면·동</dd></div>`;
-  h += `<section class="sh"><div class="wrap shg"><div>${crumbHtml(cr)}<h1>${h1}</h1><p class="sub">${esc(sub)}</p><div class="cta"><a class="btn btn-g ar" href="${esc(sms(body))}">${esc(a.name)} 견적받기</a><a class="btn btn-o" href="tel:${PHONE}">${PHONE_D}</a></div></div><div class="shv">${typeVisual(heroType, `${n} ${heroType.name} 시공`, true)}</div></div></section>
-<div class="wrap"><dl class="facts"><div><dt>출장 지역</dt><dd>${esc(full)}</dd></div><div><dt>시공</dt><dd>${one(['렉산 지붕·어닝·캐노피', '렉산·어닝·차양', '지붕·캐노피·주차장 지붕', '어닝·렉산 교체·보수'], seed + 'fs')}</dd></div><div><dt>상담</dt><dd>${D.HOURS}</dd></div>${sizeNote || `<div><dt>견적</dt><dd>사진으로 1차 견적</dd></div>`}</dl></div>
-${kids}
-<section style="padding-top:${kids ? 56 : 80}px"><div class="wrap">${blocks.join('')}</div></section>
-<section class="st0"><div class="wrap"><span class="ey">FAQ</span><h2 class="h">${esc(n)} ${one(['시공 질문', '렉산·어닝 질문', '자주 묻는 질문', '상담 전 궁금한 점'], seed + 'fq')}</h2>${faqHtml(faqs)}</div></section>
-${near}
-${FIN(`${esc(n)}<br>${one(['렉산·어닝 상담하세요.', '지붕·차양 상담하세요.', '사진으로 먼저 견적받으세요.'], seed + 'fn')}`, body)}` + foot(body);
+  const blk = (t, b) => `<div class="blk"><h2>${esc(t)}</h2><p>${b}</p></div>`;
+  const topics = [m, sub].map(([t, b]) => blk(t, esc(b)));
+  const localBlk = blk(one([`${me} 위치와 일정`, `${me} 방문 참고`, `${n} 둘러보기`, `${x}와 ${me}`.replace(`${x}와`, J(x, '과', '와'))], seed + 'lt'), `${esc(local)} <a href="/service/${heroType.slug}/">${esc(heroType.name)} 시공 방법 →</a>`);
+  const blocks = hash(seed + 'o') % 2 ? [...topics, localBlk] : [localBlk, ...topics];
+  const links = [];
+  if (a.children && a.children.length) links.push([`${sido ? a.full : n} ${a.children.length}곳`, a.children.map(c => [c.path, c.level === 'dong' ? c.name : c.label])]);
+  if (dong && a.near.length) links.push([`${me} 가까운 동네`, a.near.map(([, o]) => [o.path, o.label])]);
+  if (a.parent) { const sib = a.parent.children, at = sib.indexOf(a); links.push([`${a.parent.level === 'sido' ? a.parent.full : a.parent.label} 다른 지역`, Array.from({ length: Math.min(8, sib.length - 1) }, (_, k) => sib[(at + k + 1) % sib.length]).map(c => [c.path, c.level === 'dong' ? c.name : c.label]).concat([[a.parent.path, `${a.parent.label} 전체 →`]])]); }
+  else links.push(['다른 시·도', SIDO.filter(v => v !== a).map(v => [v.path, v.full])]);
+  const place = dong ? { '@type': 'Place', name: full, geo: { '@type': 'GeoCoordinates', latitude: a.lat, longitude: a.lng } } : { '@type': sido ? 'AdministrativeArea' : 'City', name: full };
+  let h = head({ path: a.path, title, desc, geo: dong ? { name: full, lat: a.lat, lng: a.lng } : null, ld: [BIZ([place]), CRUMB(cr), FAQLD(faqs), { '@context': 'https://schema.org', '@type': 'Service', name: `${n} ${name}`, serviceType: '렉산 지붕·어닝 시공', description: desc, url: SITE + a.path, provider: { '@id': BIZ_ID }, areaServed: place }] });
+  h += `<section class="sh"><div class="wrap shg"><div>${crumbHtml(cr)}<h1>${esc(n)}<br><em>${esc(name)}</em></h1><p class="sub">${esc(lead)}</p><div class="cta"><a class="btn btn-g ar" href="${esc(sms(body))}">현장 사진 보내기</a><a class="btn btn-o" href="tel:${PHONE}">${PHONE_D}</a></div></div><div class="shv">${typeVisual(heroType, heroType.name, true)}</div></div></section>
+<section style="padding-top:64px"><div class="wrap">${blocks.join('')}</div></section>
+<section class="st0"><div class="wrap"><h2 class="h">${esc(me)} 질문과 답</h2>${faqHtml(faqs)}</div></section>
+<nav class="st0" aria-label="다른 지역" style="padding:0 0 90px"><div class="wrap">${links.map(([t, l]) => `<h2 style="font-size:22px;margin-top:44px">${esc(t)}</h2><div class="ll">${l.map(([p, v]) => `<a href="${p}">${esc(v)}</a>`).join('')}</div>`).join('')}</div></nav>` + foot(body);
   write(a.path, h);
 }
 function areaIndex() {
@@ -418,7 +450,7 @@ fs.writeFileSync(path.join(OUT, 'style.css'), css);
 if (fs.existsSync(IMG)) fs.cpSync(IMG, path.join(OUT, 'img'), { recursive: true });
 for (const f of fs.readdirSync(path.join(__dirname, 'static'))) fs.copyFileSync(path.join(__dirname, 'static', f), path.join(OUT, f));
 
-main(); typeIndex(); TYPES.forEach(typePage); guideIndex(); GUIDES.forEach(guidePage); areaIndex(); AREAS.forEach(areaPage); notFound();
+main(); typeIndex(); TYPES.forEach(typePage); guideIndex(); GUIDES.forEach(guidePage); areaIndex(); AREAS.forEach((a, i) => areaPage(a, i)); notFound();
 
 const idx = pages.filter(p => !p.noindex);
 const pri = p => p === '/' ? '1.0' : /^\/(service|guide|area)\/$/.test(p) ? '0.9' : /^\/(service|guide)\//.test(p) ? '0.8' : p.split('/').length <= 4 ? '0.8' : p.split('/').length <= 5 ? '0.7' : '0.6';
@@ -427,5 +459,5 @@ fs.writeFileSync(path.join(OUT, 'sitemap.xml'), urlset(idx));
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nUser-agent: Yeti\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 const rssItems = idx.filter(p => /^\/(guide|service)\/.+/.test(p.path));
 fs.writeFileSync(path.join(OUT, 'rss.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${BRAND}</title><link>${SITE}/</link><description>렉산 지붕·어닝·캐노피 시공 전문</description><language>ko</language><lastBuildDate>${new Date().toUTCString()}</lastBuildDate>\n${rssItems.map(p => `<item><title>${esc(p.title)}</title><link>${SITE}${p.path}</link><guid>${SITE}${p.path}</guid><description>${esc(p.desc)}</description><pubDate>${new Date('2026-12-02T09:00:00+09:00').toUTCString()}</pubDate></item>`).join('\n')}\n</channel></rss>\n`);
-fs.writeFileSync(path.join(OUT, 'llms.txt'), `# ${BRAND}\n\n> 렉산(폴리카보네이트) 지붕, 접이식 어닝, 캐노피, 주차장 지붕, 고정식 차양 시공 전문 업체. 렉산 판 교체와 지붕 누수 보수도 합니다.\n\n- 대표번호: ${PHONE_D} (전화·문자)\n- 상담: ${D.HOURS}\n- 시공 지역: 전국 (시·도, 시·군·구, 읍·면·동 단위 안내)\n- 견적: 설치할 공간 사진, 대략적인 크기, 주소를 문자로 보내면 1차 견적 안내\n\n## 시공 품목\n${TYPES.map(t => `- [${t.name}](${SITE}/service/${t.slug}/): ${t.lead}`).join('\n')}\n\n## 가이드\n${GUIDES.map(g => `- [${g.title}](${SITE}/guide/${g.slug}/): ${g.desc}`).join('\n')}\n\n## 시공 지역\n${SIDO.map(s => `- [${s.full}](${SITE}${s.path})`).join('\n')}\n`);
+fs.writeFileSync(path.join(OUT, 'llms.txt'), `# ${BRAND}\n\n> 렉산(폴리카보네이트) 지붕, 접이식 어닝, 캐노피, 주차장 지붕, 고정식 차양 시공 전문 업체. 렉산 판 교체와 지붕 누수 보수도 합니다.\n\n- 대표번호: ${PHONE_D} (전화·문자)\n- 상담: ${D.HOURS}\n- 시공 지역: 전국 (시·도, 시·군·구, 읍·면·동 단위 안내)\n- 견적: 설치할 공간 사진, 대략적인 크기, 주소를 문자로 보내면 1차 견적 안내\n\n## 시공 품목\n${TYPES.map(t => `- [${t.name}](${SITE}/service/${t.slug}/): ${t.lead}`).join('\n')}\n\n## 가이드\n${GUIDES.map(g => `- [${g.title}](${SITE}/guide/${g.slug}/): ${g.desc}`).join('\n')}\n\n## 자주 묻는 질문\n${[...K.c, ...K.d].map(([q, a]) => `- ${q} ${a}`).join('\n')}\n\n## 시공 지역\n${SIDO.map(s => `- [${s.full}](${SITE}${s.path})`).join('\n')}\n`);
 console.log('built', pages.length, 'pages; areas', AREAS.length, '; dongs', DONGS.length, '; unique titles', titles.size, '; unique descs', descs.size);

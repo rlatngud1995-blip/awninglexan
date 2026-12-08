@@ -270,3 +270,5 @@ h2.h{font-size:clamp(28px,4.2vw,48px);line-height:1.18;font-weight:800;letter-sp
 .sizes b{color:var(--led);font-family:ui-monospace,Menlo,monospace}
 .pick button[aria-pressed=true] small{color:var(--led)}
 .pick button[aria-pressed=true]::after{background:var(--gold);border-color:var(--gold)}
+/* 좁은 휴대폰에서 상단 전화번호·하단 목록이 잘리지 않게 */
+@media(max-width:480px){.hd .logo small{display:none}.ft .logo small{letter-spacing:.04em}.ftg>div{min-width:0}.ft li{word-break:break-all}}
